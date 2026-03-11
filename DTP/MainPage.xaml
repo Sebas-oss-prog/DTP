@@ -1,0 +1,746 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DTP.MainPage"
+             Title="Инспектор ДТП">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Кнопка создания нового ДТП -->
+        <Button Text="Создать новое ДТП"
+                Clicked="OnNewDtpClicked"
+                Margin="10"
+                BackgroundColor="#2196F3"
+                TextColor="White"
+                CornerRadius="8"/>
+
+        <!-- Список ДТП -->
+        <CollectionView x:Name="DtpListView"
+                        Grid.Row="1"
+                        Margin="10"
+                        SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Удалить"
+                                          BackgroundColor="Red"
+                                          Invoked="OnDeleteDtpInvoked"/>
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+
+                        <Border StrokeThickness="1"
+                                Stroke="#CCCCCC"
+                                Padding="15"
+                                Margin="0,0,0,10"
+                                BackgroundColor="Black"
+                                StrokeShape="RoundRectangle 8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnDtpTapped"/>
+                            </Border.GestureRecognizers>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Индикатор тяжести -->
+                                <Border WidthRequest="20"
+                                        HeightRequest="20"
+                                        
+                                        BackgroundColor="{Binding SeverityColor}"
+                                        Margin="0,0,15,0"/>
+
+                                <Grid Grid.Column="1"
+                                      RowDefinitions="Auto,Auto,Auto">
+                                    <Label Text="{Binding Date, StringFormat='{0:dd.MM.yyyy HH:mm}'}"
+                                           FontAttributes="Bold"
+                                           FontSize="16"/>
+                                    <Label Grid.Row="1"
+                                           Text="{Binding Classification}"
+                                           TextColor="#666666"
+                                           Margin="0,5"/>
+                                    <Label Grid.Row="2"
+                                           Text="{Binding ParticipantsCount, StringFormat='Участников: {0}'}"
+                                           TextColor="#666666"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Модальное окно конструктора -->
+        <Frame x:Name="ConstructorFrame"
+               Grid.RowSpan="2"
+               IsVisible="False"
+               BackgroundColor="Black"
+               Padding="0"
+               CornerRadius="0">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок конструктора -->
+                <Grid BackgroundColor="#2196F3"
+                      Padding="15"
+                      HeightRequest="60">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Text="←"
+                            Clicked="OnConstructorBackClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="White"
+                            FontSize="24"
+                            Padding="10,-5,10,0"
+                            WidthRequest="50"/>
+
+                    <Label x:Name="ConstructorTitleLabel"
+                           Grid.Column="1"
+                           Text="Шаг 1: Классификация"
+                           TextColor="White"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"/>
+
+                    <Button Grid.Column="2"
+                            Text="✕"
+                            Clicked="OnConstructorCloseClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="White"
+                            FontSize="24"
+                            Padding="10,-5,10,0"
+                            WidthRequest="50"/>
+                </Grid>
+
+                <!-- Индикатор шагов -->
+                <HorizontalStackLayout Grid.Row="1"
+                                       Spacing="5"
+                                       Padding="10"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Start">
+                    <Border x:Name="Step1Indicator"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            BackgroundColor="#2196F3">
+                        <Label Text="1"
+                               TextColor="White"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Text="→" 
+                           VerticalOptions="Center" 
+                           FontSize="20"
+                           TextColor="#666666"/>
+
+                    <Border x:Name="Step2Indicator"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            BackgroundColor="#CCCCCC">
+                        <Label Text="2"
+                               TextColor="White"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Text="→" 
+                           VerticalOptions="Center" 
+                           FontSize="20"
+                           TextColor="#666666"/>
+
+                    <Border x:Name="Step3Indicator"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            BackgroundColor="#CCCCCC">
+                        <Label Text="3"
+                               TextColor="White"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Text="→" 
+                           VerticalOptions="Center" 
+                           FontSize="20"
+                           TextColor="#666666"/>
+
+                    <Border x:Name="Step4Indicator"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            BackgroundColor="#CCCCCC">
+                        <Label Text="4"
+                               TextColor="White"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                    <Label Text="→" 
+                           VerticalOptions="Center" 
+                           FontSize="20"
+                           TextColor="#666666"/>
+
+                    <Border x:Name="Step5Indicator"
+                            WidthRequest="40"
+                            HeightRequest="40"
+                            BackgroundColor="#CCCCCC">
+                        <Label Text="5"
+                               TextColor="White"
+                               FontAttributes="Bold"
+                               FontSize="16"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"/>
+                    </Border>
+                </HorizontalStackLayout>
+
+                <!-- Шаг 1: Классификация -->
+                <ScrollView x:Name="Step1Content"
+                            Grid.Row="1"
+                            Margin="20"
+                            IsVisible="True">
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="Выберите классификацию ДТП"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               Margin="0,40,0,0"/>
+
+                        <RadioButton x:Name="ClassificationCollision"
+                                     Content="Столкновение"
+                                     GroupName="Classification"
+                                     IsChecked="True"
+                                     FontSize="16"
+                                     Margin="10,5"/>
+
+                        <RadioButton x:Name="ClassificationOverturn"
+                                     Content="Опрокидывание"
+                                     GroupName="Classification"
+                                     FontSize="16"
+                                     Margin="10,5"/>
+
+                        <RadioButton x:Name="ClassificationObstacle"
+                                     Content="Наезд на препятствие"
+                                     GroupName="Classification"
+                                     FontSize="16"
+                                     Margin="10,5"/>
+
+                        <RadioButton x:Name="ClassificationPedestrian"
+                                     Content="Наезд на пешехода"
+                                     GroupName="Classification"
+                                     FontSize="16"
+                                     Margin="10,5"/>
+
+                        <RadioButton x:Name="ClassificationAnimal"
+                                     Content="Наезд на животное"
+                                     GroupName="Classification"
+                                     FontSize="16"
+                                     Margin="10,5"/>
+
+                        <RadioButton x:Name="ClassificationOther"
+                                     Content="Иное"
+                                     GroupName="Classification"
+                                     FontSize="16"
+                                     Margin="10,5"/>
+
+                        <Button Text="Далее →"
+                                Clicked="OnStep1NextClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontSize="16"
+                                CornerRadius="8"
+                                Margin="0,30,0,0"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Шаг 2: Информация о ДТП -->
+                <ScrollView x:Name="Step2Content"
+                            Grid.Row="1"
+                            Margin="20"
+                            IsVisible="False">
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Место происшествия"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Margin="0,10,0,5"/>
+
+                        <Entry x:Name="StreetEntry"
+                               Placeholder="Улица *"
+                               BackgroundColor="#000000"
+                               FontSize="16"
+                               TextColor="White"
+                               PlaceholderColor="White"
+                               HeightRequest="50"/>
+
+                        <Entry x:Name="HouseEntry"
+                               Placeholder="Дом *"
+                               BackgroundColor="#000000"
+                               PlaceholderColor="White"
+                               FontSize="16"
+                               HeightRequest="50"/>
+
+                        <Picker x:Name="RoadRowPicker"
+                                Title="Ряд дороги *"
+                                BackgroundColor="#000000"
+                                TitleColor="White"
+                                FontSize="16"
+                                HeightRequest="50">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>Первый</x:String>
+                                    <x:String>Второй</x:String>
+                                    <x:String>Третий</x:String>
+                                    <x:String>Четвертый</x:String>
+                                    <x:String>Пятый</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+
+                        <Entry x:Name="LaneEntry"
+                               Placeholder="Полоса движения *"
+                               Keyboard="Numeric"
+                               BackgroundColor="Black"
+                               FontSize="16"
+                               HeightRequest="50"/>
+
+                        <Label Text="Дата и время"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               
+                               Margin="0,15,0,5"/>
+
+                        <DatePicker x:Name="IncidentDatePicker"
+                                    BackgroundColor="#000000"
+                                    FontSize="16"
+                                    HeightRequest="50"/>
+
+                        <TimePicker x:Name="IncidentTimePicker"
+                                    BackgroundColor="#000000"
+                                    FontSize="16"
+                                    HeightRequest="50"/>
+
+                        <Label Text="Участники (ФИО, № ВУ)"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Margin="0,15,0,5"/>
+
+                        <CollectionView x:Name="ParticipantsCollection"
+                                        ItemsSource="{Binding Participants}"
+                                        BackgroundColor="White"
+                                        HeightRequest="200">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="10"
+                                            Margin="0,0,0,10"
+                                            BackgroundColor="#000000"
+                                            StrokeShape="RoundRectangle 8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Entry Grid.Row="0"
+                                                   Text="{Binding FullName}"
+                                                   Placeholder="ФИО"
+                                                   BackgroundColor="White"
+                                                   TextColor="Black"
+                                                   Margin="0,0,10,5"
+                                                   HeightRequest="40"/>
+
+                                            <Entry Grid.Row="1"
+                                                   Text="{Binding DriverLicenseNumber}"
+                                                   Placeholder="Номер ВУ"
+                                                   BackgroundColor="White"
+                                                   TextColor="Black"
+                                                   Keyboard="Numeric"
+                                                   HeightRequest="40"/>
+
+                                            <Button Grid.Column="1"
+                                                    Grid.RowSpan="2"
+                                                    Text="✕"
+                                                    BackgroundColor="#FF5252"
+                                                    TextColor="White"
+                                                    WidthRequest="40"
+                                                    HeightRequest="40"
+                                                    CornerRadius="20"
+                                                    Clicked="OnRemoveParticipantClicked"
+                                                    Margin="5,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Button Text="+ Добавить участника"
+                                Clicked="OnAddParticipantClicked"
+                                BackgroundColor="#FF9800"
+                                TextColor="White"
+                                CornerRadius="8"
+                                HeightRequest="45"/>
+
+                        <Label Text="Транспортные средства"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Margin="0,15,0,5"/>
+
+                        <CollectionView x:Name="VehiclesCollection"
+                                        ItemsSource="{Binding Vehicles}"
+                                        BackgroundColor="#F5F5F5"
+                                        HeightRequest="250">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="10"
+                                            Margin="0,0,0,10"
+                                            BackgroundColor="#F5F5F5"
+                                            StrokeShape="RoundRectangle 8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Entry Grid.Row="0"
+                                                   Text="{Binding LicensePlate}"
+                                                   Placeholder="Госномер"
+                                                   BackgroundColor="White"
+                                                   TextColor="Black"
+                                                   Margin="0,0,10,5"
+                                                   HeightRequest="40"/>
+
+                                            <Entry Grid.Row="1"
+                                                   Text="{Binding RegistrationCertificate}"
+                                                   Placeholder="Свидетельство о регистрации"
+                                                   BackgroundColor="White"
+                                                   TextColor="Black"
+                                                   Margin="0,0,10,5"
+                                                   HeightRequest="40"/>
+
+                                            <StackLayout Grid.Row="2"
+                                                        Orientation="Horizontal"
+                                                        Spacing="5"
+                                                        Margin="0,5,0,0">
+                                                <Button Text="📷"
+                                                        BackgroundColor="#4CAF50"
+                                                        TextColor="White"
+                                                        WidthRequest="50"
+                                                        HeightRequest="40"
+                                                        CornerRadius="8"
+                                                        Clicked="OnAddDamagePhotoClicked"/>
+                                                <Label Text="Добавить фото повреждений"
+                                                       VerticalOptions="Center"
+                                                       TextColor="Black"
+                                                       FontSize="14"/>
+                                            </StackLayout>
+
+                                            <Button Grid.Column="1"
+                                                    Grid.RowSpan="3"
+                                                    Text="✕"
+                                                    BackgroundColor="#FF5252"
+                                                    TextColor="White"
+                                                    WidthRequest="40"
+                                                    HeightRequest="40"
+                                                    CornerRadius="20"
+                                                    Clicked="OnRemoveVehicleClicked"
+                                                    Margin="5,0,0,0"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Button Text="+ Добавить ТС"
+                                Clicked="OnAddVehicleClicked"
+                                BackgroundColor="#FF9800"
+                                TextColor="White"
+                                CornerRadius="8"
+                                HeightRequest="45"/>
+
+                        <Label Text="Жертвы"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Margin="0,15,0,5"/>
+
+                        <Grid ColumnDefinitions="*,10,*">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="Раненые" FontSize="16"/>
+                                <Slider x:Name="InjuredSlider"
+                                        Minimum="0"
+                                        Maximum="10"
+                                        Value="0"
+                                        ValueChanged="OnInjuredSliderChanged"/>
+                                <Label x:Name="InjuredCountLabel"
+                                       Text="0"
+                                       FontSize="16"
+                                       HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2">
+                                <Label Text="Погибшие" FontSize="16"/>
+                                <Slider x:Name="FatalitiesSlider"
+                                        Minimum="0"
+                                        Maximum="10"
+                                        Value="0"
+                                        ValueChanged="OnFatalitiesSliderChanged"/>
+                                <Label x:Name="FatalitiesCountLabel"
+                                       Text="0"
+                                       FontSize="16"
+                                       HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="Комментарий"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               Margin="0,15,0,5"/>
+
+                        <Editor x:Name="CommentsEditor"
+                                Placeholder="Введите комментарий..."
+                                BackgroundColor="#F5F5F5"
+                                HeightRequest="100"
+                                FontSize="16"/>
+
+                        <Button Text="Далее →"
+                                Clicked="OnStep2NextClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontSize="16"
+                                CornerRadius="8"
+                                Margin="0,20,0,20"
+                                HeightRequest="50"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Шаг 3: Фотографии -->
+                <ScrollView x:Name="Step3Content"
+                            Grid.Row="1"
+                            Margin="20"
+                            IsVisible="False">
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="Фотографии с места ДТП"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               Margin="0,20,0,20"/>
+
+                        <Button Text="📸 Сделать фото"
+                                Clicked="OnTakePhotoClicked"
+                                BackgroundColor="#2196F3"
+                                TextColor="White"
+                                FontSize="16"
+                                CornerRadius="8"
+                                HeightRequest="50"/>
+
+                        <CollectionView x:Name="PhotosCollection"
+                                        ItemsSource="{Binding Photos}"
+                                        HeightRequest="300">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,10">
+                                        <Image Source="{Binding .}"
+                                               HeightRequest="150"
+                                               Aspect="AspectFill"/>
+                                        <Button Text="✕"
+                                                BackgroundColor="#FF5252"
+                                                TextColor="White"
+                                                WidthRequest="40"
+                                                HeightRequest="40"
+                                                CornerRadius="20"
+                                                HorizontalOptions="End"
+                                                VerticalOptions="Start"
+                                                Margin="5"
+                                                Clicked="OnRemovePhotoClicked"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Button Text="Далее →"
+                                Clicked="OnStep3NextClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontSize="16"
+                                CornerRadius="8"
+                                Margin="0,20,0,20"
+                                HeightRequest="50"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Шаг 4: План ДТП -->
+                <ScrollView x:Name="Step4Content"
+                            Grid.Row="1"
+                            Margin="20"
+                            IsVisible="False">
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="Схема ДТП"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               Margin="0,20,0,20"/>
+
+                        <Border BackgroundColor="#F5F5F5"
+                                Padding="2"
+                                Stroke="#CCCCCC"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 8">
+                            <GraphicsView x:Name="DrawingCanvas"
+                                          HeightRequest="400"
+                                          BackgroundColor="White"/>
+                        </Border>
+
+                        <Label Text="Проведите пальцем для рисования схемы"
+                               TextColor="#666666"
+                               HorizontalOptions="Center"/>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Очистить"
+                                    Clicked="OnClearCanvasClicked"
+                                    BackgroundColor="#FF9800"
+                                    TextColor="White"
+                                    Grid.Column="0"
+                                    CornerRadius="8"
+                                    HeightRequest="45"/>
+                            <Button Text="Сохранить"
+                                    Clicked="OnSaveCanvasClicked"
+                                    BackgroundColor="#4CAF50"
+                                    TextColor="White"
+                                    Grid.Column="1"
+                                    CornerRadius="8"
+                                    HeightRequest="45"/>
+                        </Grid>
+
+                        <Button Text="Далее →"
+                                Clicked="OnStep4NextClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontSize="16"
+                                CornerRadius="8"
+                                Margin="0,20,0,20"
+                                HeightRequest="50"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Шаг 5: Сохранение -->
+                <ScrollView x:Name="Step5Content"
+                            Grid.Row="1"
+                            Margin="20"
+                            IsVisible="False">
+                    <VerticalStackLayout Spacing="20"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center">
+                        <Label Text="✓"
+                               FontSize="72"
+                               TextColor="#4CAF50"
+                               HorizontalOptions="Center"/>
+
+                        <Label Text="Все данные заполнены!"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"/>
+
+                        <Label Text="Вы можете сохранить запись или вернуться для редактирования"
+                               TextColor="#666666"
+                               FontSize="16"
+                               HorizontalTextAlignment="Center"/>
+
+                        <Button Text="💾 Сохранить запись"
+                                Clicked="OnSaveDtpClicked"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                FontSize="18"
+                                CornerRadius="8"
+                                Margin="0,30,0,0"
+                                HeightRequest="55"
+                                WidthRequest="200"/>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Кнопка навигации назад -->
+                <Button x:Name="NavBackButton"
+                        Grid.Row="2"
+                        Text="← Назад"
+                        Clicked="OnNavBackClicked"
+                        BackgroundColor="#9E9E9E"
+                        TextColor="White"
+                        Margin="10"
+                        CornerRadius="8"
+                        HeightRequest="45"
+                        IsVisible="False"/>
+            </Grid>
+        </Frame>
+
+        <!-- Модальное окно детального просмотра -->
+        <Frame x:Name="DetailsFrame"
+               Grid.RowSpan="2"
+               IsVisible="False"
+               BackgroundColor="Black"
+               Padding="0"
+               CornerRadius="0">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок детального просмотра -->
+                <Grid BackgroundColor="#2196F3"
+                      Padding="15"
+                      HeightRequest="60">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Label Text="Детали ДТП"
+                           TextColor="White"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"/>
+
+                    <Button Grid.Column="1"
+                            Text="✕"
+                            Clicked="OnDetailsCloseClicked"
+                            BackgroundColor="Transparent"
+                            TextColor="White"
+                            FontSize="24"
+                            Padding="10,-5,10,0"
+                            WidthRequest="50"/>
+                </Grid>
+
+                <ScrollView Grid.Row="1"
+                            Margin="20">
+                    <VerticalStackLayout x:Name="DetailsContent"
+                                         Spacing="15"/>
+                </ScrollView>
+            </Grid>
+        </Frame>
+    </Grid>
+</ContentPage>
